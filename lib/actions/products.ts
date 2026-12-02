@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { slugify } from '@/lib/utils'
 import { creditShopEarnings, reverseShopEarnings } from '@/lib/wallet-ledger'
+import { notifyDeliveryUpdate } from '@/lib/notifications'
 import { getFlashSalePriceMap } from '@/lib/actions/flash-sales'
 import type { Product } from '@/lib/supabase/types'
 import { isDeliveryStatus, legacyForDelivery, DELIVERY_LABELS } from '@/lib/order-status'
@@ -165,6 +166,7 @@ export async function updateDeliveryStatus(orderId: string, status: string) {
 
   // Shop earnings are credited on delivery (re-verified as paid inside).
   if (status === 'delivered') await creditShopEarnings(orderId)
+  await notifyDeliveryUpdate(orderId, status)
 
   await admin.from('order_events').insert({
     order_id: orderId,

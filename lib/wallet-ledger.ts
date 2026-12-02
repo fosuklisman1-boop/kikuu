@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { computeOrderEarnings } from '@/lib/wallet-earnings'
+import { notifySellerCommission } from '@/lib/notifications'
 import type { OrderItem } from '@/lib/supabase/types'
 
 // Called from payment-confirmation code paths (Paystack inline callback,
@@ -30,6 +31,8 @@ export async function creditShopEarnings(orderId: string): Promise<void> {
     description: `Earnings from order ${order.order_number}`,
   })
   if (error && error.code !== '23505') throw new Error(error.message)
+  // Only a freshly inserted credit notifies the seller (duplicates are no-ops).
+  if (!error) await notifySellerCommission(order.shop_id, order.order_number, amount, orderId)
 }
 
 // Called only from the admin order-status update action. Re-verifies the

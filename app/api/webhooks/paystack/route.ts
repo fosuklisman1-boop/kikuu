@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { validateWebhookSignature } from '@/lib/paystack'
 import { creditShopEarnings } from '@/lib/wallet-ledger'
+import { notifyOrderPaid } from '@/lib/notifications'
 import { PAID_UPDATE, FAILED_UPDATE } from '@/lib/order-status'
 
 export async function POST(req: NextRequest) {
@@ -85,6 +86,7 @@ export async function POST(req: NextRequest) {
     }
 
     await creditShopEarnings(order.id)
+    await notifyOrderPaid(order.id)
   }
 
   return NextResponse.json({ received: true })

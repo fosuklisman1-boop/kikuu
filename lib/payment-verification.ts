@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyTransaction } from '@/lib/paystack'
 import { checkTransactionStatus } from '@/lib/theteller'
 import { creditShopEarnings } from '@/lib/wallet-ledger'
+import { notifyOrderPaid } from '@/lib/notifications'
 import { PAID_UPDATE, FAILED_UPDATE } from '@/lib/order-status'
 
 type SupabaseAdmin = ReturnType<typeof createAdminClient>
@@ -109,6 +110,7 @@ export async function processVerification(
       }
 
       await creditShopEarnings(orderId)
+      await notifyOrderPaid(orderId)
     }
 
     return { ok: true }
