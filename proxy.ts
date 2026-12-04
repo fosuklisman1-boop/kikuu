@@ -111,6 +111,12 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // /account/reset-password is public: the emailed recovery link lands here
+  // before any session exists (the page itself exchanges the code for one).
+  if (pathname === '/account/reset-password') {
+    return supabaseResponse
+  }
+
   // /account/login is always public — skip auth check
   if (pathname === '/account/login') {
     if (user) {
