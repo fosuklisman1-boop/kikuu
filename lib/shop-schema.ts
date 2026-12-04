@@ -6,7 +6,7 @@ import { z } from 'zod'
 export const RESERVED_SHOP_SLUGS = new Set([
   'www', 'api', 'admin', 'seller', 'account', 'app', 'shop', 'mail', 'ftp',
   'blog', 'help', 'support', 'status', 'cdn', 'static', 'assets', 'images',
-  'checkout', 'cart', 'products', 'orders', 'kikuu',
+  'checkout', 'cart', 'products', 'orders', 'kikuu', 'telomall',
 ])
 
 export const ShopSchema = z.object({

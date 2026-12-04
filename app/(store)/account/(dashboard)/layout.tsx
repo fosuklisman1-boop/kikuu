@@ -39,7 +39,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
             email={user.email ?? ''}
             initials={initials}
             shopHref={shop ? '/seller/dashboard' : '/seller/onboarding'}
-            shopLabel={shop ? 'My Shop' : 'Sell on Kikuu'}
+            shopLabel={shop ? 'My Shop' : 'Sell on TeloMall'}
             shopMode={shopMode}
           />
           <main className="flex-1 min-w-0">{children}</main>

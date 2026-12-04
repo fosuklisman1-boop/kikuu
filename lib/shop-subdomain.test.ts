@@ -3,35 +3,35 @@ import { getShopSlugFromHost, getShopSlugFromPath, getShopSubdomainRedirect, isM
 
 describe('getShopSlugFromHost', () => {
   it('returns the slug for a shop subdomain', () => {
-    expect(getShopSlugFromHost('theirshop.kikuu.store', 'kikuu.store')).toBe('theirshop')
+    expect(getShopSlugFromHost('theirshop.telomall.com', 'telomall.com')).toBe('theirshop')
   })
 
   it('returns null for the bare root domain', () => {
-    expect(getShopSlugFromHost('kikuu.store', 'kikuu.store')).toBeNull()
+    expect(getShopSlugFromHost('telomall.com', 'telomall.com')).toBeNull()
   })
 
   it('returns null for www', () => {
-    expect(getShopSlugFromHost('www.kikuu.store', 'kikuu.store')).toBeNull()
+    expect(getShopSlugFromHost('www.telomall.com', 'telomall.com')).toBeNull()
   })
 
   it('returns null for an unrelated host', () => {
-    expect(getShopSlugFromHost('example.com', 'kikuu.store')).toBeNull()
+    expect(getShopSlugFromHost('example.com', 'telomall.com')).toBeNull()
   })
 
   it('returns null when rootDomain is empty (feature off)', () => {
-    expect(getShopSlugFromHost('theirshop.kikuu.store', '')).toBeNull()
+    expect(getShopSlugFromHost('theirshop.telomall.com', '')).toBeNull()
   })
 
   it('strips the port before comparing', () => {
-    expect(getShopSlugFromHost('theirshop.kikuu.store:3000', 'kikuu.store')).toBe('theirshop')
+    expect(getShopSlugFromHost('theirshop.telomall.com:3000', 'telomall.com')).toBe('theirshop')
   })
 
   it('returns null for a multi-level subdomain', () => {
-    expect(getShopSlugFromHost('theirshop.staging.kikuu.store', 'kikuu.store')).toBeNull()
+    expect(getShopSlugFromHost('theirshop.staging.telomall.com', 'telomall.com')).toBeNull()
   })
 
   it('lowercases a mixed-case host before extracting the slug', () => {
-    expect(getShopSlugFromHost('TheirShop.kikuu.store', 'kikuu.store')).toBe('theirshop')
+    expect(getShopSlugFromHost('TheirShop.telomall.com', 'telomall.com')).toBe('theirshop')
   })
 })
 

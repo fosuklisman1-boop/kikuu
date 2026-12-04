@@ -133,7 +133,7 @@ export default function Navbar({ categories, trendingSearches }: NavbarProps) {
           initials={initials}
           wishlistCount={wishlistCount}
           shopHref={shop ? '/seller/dashboard' : '/seller/onboarding'}
-          shopLabel={shop ? 'My Shop' : 'Sell on Kikuu'}
+          shopLabel={shop ? 'My Shop' : 'Sell on TeloMall'}
           open={userMenuOpen}
           onClose={() => setUserMenuOpen(false)}
         />

@@ -41,7 +41,7 @@ export function getShopSlugFromHost(host: string, rootDomain: string): string | 
   if (!hostWithoutPort.endsWith(suffix)) return null
   const subdomain = hostWithoutPort.slice(0, -suffix.length)
   // Must look like a real shop slug (see lib/shop-schema.ts) — this also
-  // rejects multi-level hosts like "shop.staging.kikuu.store" (literal dot).
+  // rejects multi-level hosts like "shop.staging.telomall.com" (literal dot).
   if (!/^[a-z0-9-]{3,40}$/.test(subdomain)) return null
   return subdomain
 }
