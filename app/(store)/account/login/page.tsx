@@ -40,18 +40,20 @@ function AuthForm() {
     setLoading(true)
     setError('')
     const supabase = createClient()
-    const { error: err } = await supabase.auth.signInWithPassword({
+    const { data, error: err } = await supabase.auth.signInWithPassword({
       email: loginEmail,
       password: loginPassword,
     })
-    setLoading(false)
     if (err) {
+      setLoading(false)
       setError('Incorrect email or password. Please try again.')
       return
     }
-    const { data: { user: loggedInUser } } = await supabase.auth.getUser()
-    const { data: profile } = loggedInUser
-      ? await supabase.from('users').select('role').eq('id', loggedInUser.id).single()
+    // signInWithPassword already returns the user — no second getUser() round trip.
+    // The spinner stays on through the role lookup and redirect so the form
+    // doesn't look idle while the next page loads.
+    const { data: profile } = data.user
+      ? await supabase.from('users').select('role').eq('id', data.user.id).single()
       : { data: null }
     router.push(profile?.role === 'admin' ? '/admin' : redirectTo)
     router.refresh()
