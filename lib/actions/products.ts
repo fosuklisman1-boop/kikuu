@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation'
 import { slugify } from '@/lib/utils'
 import { creditShopEarnings, reverseShopEarnings } from '@/lib/wallet-ledger'
 import { notifyDeliveryUpdate } from '@/lib/notifications'
+import { applyProductSearch } from '@/lib/product-search'
 import { getFlashSalePriceMap } from '@/lib/actions/flash-sales'
 import type { Product } from '@/lib/supabase/types'
 import { isDeliveryStatus, legacyForDelivery, DELIVERY_LABELS } from '@/lib/order-status'
@@ -316,7 +317,7 @@ export async function fetchProductsPage(
     .select('*, categories(below_min_topup)', { count: 'exact' })
     .eq('status', status)
     .order('created_at', { ascending: false })
-  if (filters.query) q = q.textSearch('search_vector', filters.query)
+  if (filters.query) q = applyProductSearch(q, filters.query)
   if (categoryId) q = q.eq('category_id', categoryId)
   if (brandId) q = q.eq('brand_id', brandId)
   if (filters.featuredOnly) q = q.eq('featured', true)

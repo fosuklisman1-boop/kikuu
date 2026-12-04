@@ -7,6 +7,7 @@ import CategoryFilter from '@/components/store/CategoryFilter'
 import ProductTabs from '@/components/store/ProductTabs'
 import ProductsInfiniteGrid from '@/components/store/ProductsInfiniteGrid'
 import type { ProductsPageFilters } from '@/lib/actions/products'
+import { applyProductSearch } from '@/lib/product-search'
 import { Suspense } from 'react'
 
 interface Props {
@@ -56,7 +57,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       .select('*, categories(below_min_topup)', { count: 'exact' })
       .eq('status', status)
       .order('created_at', { ascending: false })
-    if (query) q = q.textSearch('search_vector', query)
+    if (query) q = applyProductSearch(q, query)
     if (categoryId) q = q.eq('category_id', categoryId)
     if (brandId) q = q.eq('brand_id', brandId)
     if (featuredOnly) q = q.eq('featured', true)
