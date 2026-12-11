@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/client'
 import { isValidGhanaPhone } from '@/lib/utils'
 import { useState, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mail, Lock, Eye, EyeOff, User, Phone, ShoppingBag, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -31,7 +31,6 @@ function AuthForm() {
   const [signupPassword, setSignupPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
-  const router = useRouter()
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get('redirect') ?? '/account'
 
@@ -55,8 +54,13 @@ function AuthForm() {
     const { data: profile } = data.user
       ? await supabase.from('users').select('role').eq('id', data.user.id).single()
       : { data: null }
-    router.push(profile?.role === 'admin' ? '/admin' : redirectTo)
-    router.refresh()
+    // Full page load, not router.push + router.refresh: the client Router Cache
+    // may still hold a prefetched "/account → /account/login" redirect from
+    // before sign-in, and push/refresh can race, leaving the user on this page.
+    // A real navigation always sends the fresh session cookies. Only same-site
+    // paths are allowed as the target (no open redirect via ?redirect=).
+    const safeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/account'
+    window.location.assign(profile?.role === 'admin' ? '/admin' : safeRedirect)
   }
 
   async function handleForgotPassword() {
