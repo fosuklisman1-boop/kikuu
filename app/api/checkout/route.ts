@@ -136,20 +136,19 @@ export async function POST(req: NextRequest) {
       if (product.stock_qty < raw.quantity) {
         return NextResponse.json({ error: `Insufficient stock for ${product.name}` }, { status: 400 })
       }
-      if (product.status === 'pre_order') {
-        // Bulk purchases must reach the minimum; singles may be any quantity.
-        if (raw.purchase_mode === 'bulk' && product.min_order_qty && raw.quantity < product.min_order_qty) {
-          return NextResponse.json(
-            { error: `Bulk orders of ${product.name} need at least ${product.min_order_qty} units. Choose Single purchase for fewer.` },
-            { status: 400 }
-          )
-        }
-        if (product.max_order_qty && raw.quantity > product.max_order_qty) {
-          return NextResponse.json(
-            { error: `Maximum order quantity for ${product.name} is ${product.max_order_qty}` },
-            { status: 400 }
-          )
-        }
+      // Bulk purchases must reach the minimum; singles may be any quantity.
+      // Applies to available and pre-order products alike.
+      if (raw.purchase_mode === 'bulk' && product.min_order_qty && raw.quantity < product.min_order_qty) {
+        return NextResponse.json(
+          { error: `Bulk orders of ${product.name} need at least ${product.min_order_qty} units. Choose Single purchase for fewer.` },
+          { status: 400 }
+        )
+      }
+      if (product.max_order_qty && raw.quantity > product.max_order_qty) {
+        return NextResponse.json(
+          { error: `Maximum order quantity for ${product.name} is ${product.max_order_qty}` },
+          { status: 400 }
+        )
       }
 
       // Compute delivery date for pre-order items at purchase time
@@ -160,10 +159,9 @@ export async function POST(req: NextRequest) {
         itemPreorderShipDate = d.toISOString().split('T')[0]
       }
 
-      // Single purchases of pre-orders with a minimum carry a flat per-unit
+      // Single purchases of products with a minimum carry a flat per-unit
       // category top-up, in shops too (commission is earned on the full price).
       const topup = belowMinSurcharge({
-        isPreorder: product.status === 'pre_order',
         minQty: product.min_order_qty,
         topup: productTopup(product),
         qty: raw.quantity,

@@ -7,6 +7,7 @@ import ProductVariantSection from '@/components/store/ProductVariantSection'
 import type { Metadata } from 'next'
 import type { ProductAttributes } from '@/lib/supabase/types'
 import { CalendarClock } from 'lucide-react'
+import BulkInfo, { hasBulkInfo } from '@/components/store/BulkInfo'
 
 interface Props {
   params: Promise<{ slug: string; productSlug: string }>
@@ -103,14 +104,15 @@ export default async function ShopProductPage({ params }: Props) {
                 {product.preorder_note && (
                   <p className="text-xs text-orange-500 mt-0.5">{product.preorder_note}</p>
                 )}
-                {(product.min_order_qty || product.max_order_qty) && (
-                  <p className="text-xs text-orange-500 mt-0.5">
-                    {product.min_order_qty && `Minimum order: ${product.min_order_qty}`}
-                    {product.min_order_qty && product.max_order_qty && ' · '}
-                    {product.max_order_qty && `Maximum order: ${product.max_order_qty}`}
-                  </p>
-                )}
+                <BulkInfo product={product} displayPrice={shopProduct.shop_price} tone="orange" />
               </div>
+            </div>
+          )}
+
+          {!isPreorder && hasBulkInfo(product) && (
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 mb-6">
+              <p className="text-sm font-semibold text-gray-800">Bulk purchase</p>
+              <BulkInfo product={product} displayPrice={shopProduct.shop_price} tone="gray" />
             </div>
           )}
 

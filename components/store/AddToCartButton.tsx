@@ -46,15 +46,15 @@ export default function AddToCartButton({
   const topup = productTopup(product)
   const maxQty = product.max_order_qty ? Math.min(product.stock_qty, product.max_order_qty) : product.stock_qty
 
-  // Pre-orders with a minimum can be bought in bulk (at least the minimum,
+  // Products (available or pre-order) with a minimum can be bought in bulk (at least the minimum,
   // base price) or as singles (any quantity, base price + category top-up).
-  const hasModes = isPreorder && minQty > 1
+  const hasModes = minQty > 1
   const bulkAvailable = maxQty >= minQty
   const [mode, setMode] = useState<PurchaseMode>(bulkAvailable ? 'bulk' : 'single')
   const activeMode: PurchaseMode | undefined = hasModes ? mode : undefined
   const floorQty = minQtyForMode(product.min_order_qty, activeMode)
   const [qty, setQty] = useState(hasModes ? (bulkAvailable ? minQty : 1) : minQty)
-  const surcharge = belowMinSurcharge({ isPreorder, minQty: product.min_order_qty, topup, qty, mode: activeMode })
+  const surcharge = belowMinSurcharge({ minQty: product.min_order_qty, topup, qty, mode: activeMode })
   const unitPrice = basePrice + surcharge
 
   // In Single mode each unit can be a different color/size.

@@ -1,4 +1,5 @@
-// Pricing for pre-order products that have a minimum order quantity.
+// Pricing for products (available or pre-order) that have a minimum order
+// quantity set by the admin.
 //
 // Two purchase modes:
 //   'bulk'   - quantity must be at least the minimum; base unit price.
@@ -10,13 +11,12 @@
 export type PurchaseMode = 'single' | 'bulk'
 
 export function belowMinSurcharge(opts: {
-  isPreorder: boolean
   minQty: number | null | undefined
   topup: number | null | undefined
   qty: number
   mode?: PurchaseMode | null
 }): number {
-  if (!opts.isPreorder || !opts.minQty || !opts.topup) return 0
+  if (!opts.minQty || !opts.topup) return 0
   if (opts.mode === 'single') return opts.topup
   if (opts.mode === 'bulk') return 0
   return opts.qty < opts.minQty ? opts.topup : 0

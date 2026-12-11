@@ -4,10 +4,10 @@ import { getFlashSalePriceMap } from '@/lib/actions/flash-sales'
 import { getMyShop } from '@/lib/actions/shops'
 import { notFound } from 'next/navigation'
 import { formatGHS } from '@/lib/utils'
-import { productTopup } from '@/lib/below-min'
 import ProductImages from '@/components/store/ProductImages'
 import ProductVariantSection from '@/components/store/ProductVariantSection'
 import AddToShopButton from '@/components/store/AddToShopButton'
+import BulkInfo, { hasBulkInfo } from '@/components/store/BulkInfo'
 import { CalendarClock, Zap } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { ProductAttributes } from '@/lib/supabase/types'
@@ -135,20 +135,16 @@ export default async function ProductPage({ params }: Props) {
                 {product.preorder_note && (
                   <p className="text-xs text-orange-500 mt-0.5">{product.preorder_note}</p>
                 )}
-                {(product.min_order_qty || product.max_order_qty) && (
-                  <p className="text-xs text-orange-500 mt-0.5">
-                    {product.min_order_qty && `Minimum order: ${product.min_order_qty}`}
-                    {product.min_order_qty && product.max_order_qty && ' · '}
-                    {product.max_order_qty && `Maximum order: ${product.max_order_qty}`}
-                  </p>
-                )}
-                {!!product.min_order_qty && product.min_order_qty > 1 && productTopup(product) > 0 && (
-                  <p className="text-xs text-orange-700 font-medium mt-1">
-                    Single purchase (any quantity): {formatGHS(displayPrice + productTopup(product))}/unit, which includes a {formatGHS(productTopup(product))} top-up.
-                    {' '}Bulk purchase ({product.min_order_qty}+ units): {formatGHS(displayPrice)}/unit.
-                  </p>
-                )}
+                <BulkInfo product={product} displayPrice={displayPrice} tone="orange" />
               </div>
+            </div>
+          )}
+
+          {/* Available products with a minimum/maximum or bulk pricing */}
+          {!isPreorder && hasBulkInfo(product) && (
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 mb-6">
+              <p className="text-sm font-semibold text-gray-800">Bulk purchase</p>
+              <BulkInfo product={product} displayPrice={displayPrice} tone="gray" />
             </div>
           )}
 

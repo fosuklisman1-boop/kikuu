@@ -25,10 +25,9 @@ export interface CartItem {
 }
 
 // Unit price actually charged for this line at its current quantity: the
-// base price, plus the category top-up when a pre-order is below its minimum.
+// base price, plus the category top-up for single purchases / below the minimum.
 export function cartUnitPrice(item: CartItem, basePrice: number = item.price, qty: number = item.quantity): number {
   return basePrice + belowMinSurcharge({
-    isPreorder: item.is_preorder,
     minQty: item.min_order_qty,
     topup: item.below_min_topup,
     qty,
@@ -110,8 +109,8 @@ export const useCart = create<CartStore>()(
           : product.id
         const variantId = purchaseMode ? `${baseId}__${purchaseMode}` : baseId
 
-        // Stock is always the hard ceiling; max_order_qty (pre-order only)
-        // can tighten it further, never loosen it.
+        // Stock is always the hard ceiling; max_order_qty can tighten it
+        // further, never loosen it.
         const ceiling = product.max_order_qty
           ? Math.min(product.stock_qty, product.max_order_qty)
           : product.stock_qty
@@ -175,7 +174,7 @@ export const useCart = create<CartStore>()(
       applyPreorderRules(rules) {
         const items = get().items.map((i) => {
           const r = rules[i.product_id]
-          if (!r || !i.is_preorder) return i
+          if (!r) return i
           return { ...i, min_order_qty: r.min_order_qty, max_order_qty: r.max_order_qty, below_min_topup: r.below_min_topup }
         })
         set({ items, ...deriveCart(items) })

@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { belowMinSurcharge, productTopup, minQtyForMode } from './below-min'
 
-const base = { isPreorder: true, minQty: 5, topup: 5 }
+// Pricing is status-agnostic: it applies to available and pre-order products
+// alike, driven only by the admin-set minimum and top-up.
+const base = { minQty: 5, topup: 5 }
 
 describe('belowMinSurcharge', () => {
   it('charges the top-up below the minimum', () => {
@@ -12,8 +14,7 @@ describe('belowMinSurcharge', () => {
     expect(belowMinSurcharge({ ...base, qty: 5 })).toBe(0)
     expect(belowMinSurcharge({ ...base, qty: 20 })).toBe(0)
   })
-  it('charges nothing for regular products or when unset', () => {
-    expect(belowMinSurcharge({ ...base, isPreorder: false, qty: 1 })).toBe(0)
+  it('charges nothing when the minimum or top-up is unset', () => {
     expect(belowMinSurcharge({ ...base, topup: null, qty: 1 })).toBe(0)
     expect(belowMinSurcharge({ ...base, topup: 0, qty: 1 })).toBe(0)
     expect(belowMinSurcharge({ ...base, minQty: null, qty: 1 })).toBe(0)

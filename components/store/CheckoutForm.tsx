@@ -53,12 +53,12 @@ export default function CheckoutForm({ shopMode = false }: { shopMode?: boolean 
     getCurrentPrices(items.map((i) => i.product_id ?? i.id)).then(setLivePrices)
   }, [_hasHydrated, items.length])
 
-  // Refresh pre-order min/max/top-up so the total shown matches what the server will charge
-  const preorderIds = items.filter((i) => i.is_preorder).map((i) => i.product_id).join(',')
+  // Refresh min/max/top-up (available and pre-order products) so the total shown matches what the server will charge
+  const ruleIds = [...new Set(items.map((i) => i.product_id))].join(',')
   useEffect(() => {
-    if (!_hasHydrated || !preorderIds) return
-    getPreorderRules(preorderIds.split(',')).then(applyPreorderRules)
-  }, [_hasHydrated, preorderIds, applyPreorderRules])
+    if (!_hasHydrated || !ruleIds) return
+    getPreorderRules(ruleIds.split(',')).then(applyPreorderRules)
+  }, [_hasHydrated, ruleIds, applyPreorderRules])
 
   // Load delivery fees from DB, fall back to hardcoded if table missing/empty
   useEffect(() => {

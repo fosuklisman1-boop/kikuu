@@ -553,6 +553,13 @@ export default function ProductForm({ product, categories, allColors, allSizes }
               Shown to customers alongside the expected delivery date.
             </p>
           </div>
+        </div>
+      )}
+
+      {/* Bulk purchase rules — apply to available and pre-order products alike */}
+      <div className="space-y-4">
+        <p className="text-sm font-semibold text-slate-800">Bulk purchase <span className="font-normal text-slate-400">(optional)</span></p>
+        <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
@@ -600,7 +607,7 @@ export default function ProductForm({ product, categories, allColors, allSizes }
             </p>
           </div>
         </div>
-      )}
+      </div>
 
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-1">

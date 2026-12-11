@@ -40,7 +40,7 @@ export default function ProductCard({ product, salePrice, hasShop = false }: { p
   function handleAdd(e: React.MouseEvent) {
     e.preventDefault()
     if (outOfStock) return
-    const bulk = isPreorder && !!product.min_order_qty && product.min_order_qty > 1
+    const bulk = !!product.min_order_qty && product.min_order_qty > 1
     const result = addItem(
       onSale ? { ...product, price: salePrice! } : product,
       product.min_order_qty ?? 1,
@@ -142,7 +142,7 @@ export default function ProductCard({ product, salePrice, hasShop = false }: { p
             <div className="flex items-baseline gap-2 mb-2.5 flex-wrap">
               <span className={`font-extrabold text-sm tracking-tight ${onSale ? 'text-red-500' : 'text-[#b45309]'}`}>
                 {formatGHS(displayPrice)}
-                {isPreorder && !!product.min_order_qty && product.min_order_qty > 1 && (
+                {!!product.min_order_qty && product.min_order_qty > 1 && (
                   <span className="text-[10px] font-normal text-[#a89e96] ml-0.5">/unit</span>
                 )}
               </span>
@@ -156,14 +156,14 @@ export default function ProductCard({ product, salePrice, hasShop = false }: { p
                   {formatGHS(product.compare_at_price!)}
                 </span>
               )}
-              {isPreorder && !!product.min_order_qty && product.min_order_qty > 1 && (
+              {!!product.min_order_qty && product.min_order_qty > 1 && (
                 <span className="text-[9px] font-bold text-white bg-[#b45309] px-1.5 py-0.5 rounded-md tracking-wide">
                   Min {product.min_order_qty}
                 </span>
               )}
             </div>
 
-            {isPreorder && !!product.min_order_qty && product.min_order_qty > 1 && productTopup(product) > 0 && (
+            {!!product.min_order_qty && product.min_order_qty > 1 && productTopup(product) > 0 && (
               <p className="text-[10px] text-[#6b6360] -mt-1.5 mb-2">
                 Single purchase: {formatGHS(displayPrice + productTopup(product))}/unit · Bulk {product.min_order_qty}+: {formatGHS(displayPrice)}/unit
               </p>

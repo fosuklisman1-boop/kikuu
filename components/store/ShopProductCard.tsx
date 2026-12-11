@@ -28,9 +28,9 @@ export default function ShopProductCard({
   function handleAdd(e: React.MouseEvent) {
     e.preventDefault()
     if (outOfStock) return
-    // Pre-orders with a minimum quick-add as a bulk purchase; the product page
+    // Products with a minimum quick-add as a bulk purchase; the product page
     // offers the single/bulk choice.
-    const bulk = isPreorder && !!product.min_order_qty && product.min_order_qty > 1
+    const bulk = !!product.min_order_qty && product.min_order_qty > 1
     const result = addItem(
       { ...product, price: item.shop_price }, product.min_order_qty ?? 1, undefined, undefined,
       { shopId, shopSlug }, bulk ? 'bulk' : undefined
@@ -75,11 +75,11 @@ export default function ShopProductCard({
           <div className="flex items-baseline gap-2 mb-2.5 flex-wrap">
             <span className="font-extrabold text-sm tracking-tight text-[#b45309]">
               {formatGHS(item.shop_price)}
-              {isPreorder && !!product.min_order_qty && product.min_order_qty > 1 && (
+              {!!product.min_order_qty && product.min_order_qty > 1 && (
                 <span className="text-[10px] font-normal text-[#a89e96] ml-0.5">/unit</span>
               )}
             </span>
-            {isPreorder && !!product.min_order_qty && product.min_order_qty > 1 && (
+            {!!product.min_order_qty && product.min_order_qty > 1 && (
               <span className="text-[9px] font-bold text-white bg-[#b45309] px-1.5 py-0.5 rounded-md tracking-wide">
                 Min {product.min_order_qty}
               </span>
