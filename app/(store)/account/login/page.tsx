@@ -64,7 +64,9 @@ function AuthForm() {
     let safeRedirect = '/account'
     try {
       const u = new URL(redirectTo, window.location.origin)
-      if (u.origin === window.location.origin) safeRedirect = u.pathname + u.search + u.hash
+      // Use the fully-qualified, validated URL — rebuilding a relative path from
+      // u.pathname can yield "//host" after dot-segment removal ("/.//evil.com").
+      if (u.origin === window.location.origin) safeRedirect = u.href
     } catch {}
     window.location.assign(profile?.role === 'admin' ? '/admin' : safeRedirect)
   }
