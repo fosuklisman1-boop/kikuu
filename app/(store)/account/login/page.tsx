@@ -59,7 +59,13 @@ function AuthForm() {
     // before sign-in, and push/refresh can race, leaving the user on this page.
     // A real navigation always sends the fresh session cookies. Only same-site
     // paths are allowed as the target (no open redirect via ?redirect=).
-    const safeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/account'
+    // Parsed and origin-compared (not a prefix check): browsers treat "/\evil.com"
+    // like "//evil.com", which a startsWith('/') test would let through.
+    let safeRedirect = '/account'
+    try {
+      const u = new URL(redirectTo, window.location.origin)
+      if (u.origin === window.location.origin) safeRedirect = u.pathname + u.search + u.hash
+    } catch {}
     window.location.assign(profile?.role === 'admin' ? '/admin' : safeRedirect)
   }
 
