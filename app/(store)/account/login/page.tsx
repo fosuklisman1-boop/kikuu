@@ -12,6 +12,17 @@ import Logo from '@/components/store/Logo'
 const inputCls = 'w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm outline-none focus:border-[#b45309] focus:ring-2 focus:ring-[#b45309]/10 transition-all'
 const inputClsPr10 = 'w-full border border-gray-200 rounded-xl pl-9 pr-10 py-2.5 text-sm outline-none focus:border-[#b45309] focus:ring-2 focus:ring-[#b45309]/10 transition-all'
 
+// Same-origin check by parsing, not a prefix test: browsers treat "/\evil.com"
+// like "//evil.com". Returns the fully-qualified validated URL, because rebuilding
+// a path from u.pathname can yield "//host" after dot-segment removal ("/.//evil.com").
+function getSafeRedirect(target: string): string {
+  try {
+    const u = new URL(target, window.location.origin)
+    if (u.origin === window.location.origin) return u.href
+  } catch {}
+  return '/account'
+}
+
 function AuthForm() {
   const [tab, setTab] = useState<'login' | 'signup'>('login')
   const [showPassword, setShowPassword] = useState(false)
@@ -45,7 +56,15 @@ function AuthForm() {
     })
     if (err) {
       setLoading(false)
-      setError('Incorrect email or password. Please try again.')
+      // Only wrong credentials get the "incorrect" message; other failures
+      // (unconfirmed email, rate limit, network) say what actually went wrong.
+      if (err.code === 'invalid_credentials') {
+        setError('Incorrect email or password. Please try again.')
+      } else if (err.code === 'email_not_confirmed') {
+        setError('Please confirm your email first — check your inbox for the confirmation link.')
+      } else {
+        setError(`Sign-in failed: ${err.message}`)
+      }
       return
     }
     // signInWithPassword already returns the user — no second getUser() round trip.
@@ -61,13 +80,7 @@ function AuthForm() {
     // paths are allowed as the target (no open redirect via ?redirect=).
     // Parsed and origin-compared (not a prefix check): browsers treat "/\evil.com"
     // like "//evil.com", which a startsWith('/') test would let through.
-    let safeRedirect = '/account'
-    try {
-      const u = new URL(redirectTo, window.location.origin)
-      // Use the fully-qualified, validated URL — rebuilding a relative path from
-      // u.pathname can yield "//host" after dot-segment removal ("/.//evil.com").
-      if (u.origin === window.location.origin) safeRedirect = u.href
-    } catch {}
+    const safeRedirect = getSafeRedirect(redirectTo)
     window.location.assign(profile?.role === 'admin' ? '/admin' : safeRedirect)
   }
 
@@ -113,7 +126,7 @@ function AuthForm() {
     }
     setLoading(true)
     const supabase = createClient()
-    const { error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await supabase.auth.signUp({
       email: signupEmail,
       password: signupPassword,
       options: {
@@ -123,11 +136,18 @@ function AuthForm() {
         },
       },
     })
-    setLoading(false)
     if (err) {
+      setLoading(false)
       setError(err.message)
       return
     }
+    // Email confirmation is off, so signUp already returns a live session:
+    // continue straight in instead of asking them to sign in again.
+    if (data.session) {
+      window.location.assign(getSafeRedirect(redirectTo))
+      return
+    }
+    setLoading(false)
     setSuccess('Account created! Check your email to confirm, then sign in.')
     setTab('login')
     setLoginEmail(signupEmail)
