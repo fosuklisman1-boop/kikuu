@@ -1,8 +1,8 @@
 'use client'
 
-import { createClient } from '@/lib/supabase/client'
+import { createClient, clearStaleHostOnlyAuthCookies } from '@/lib/supabase/client'
 import { isValidGhanaPhone } from '@/lib/utils'
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mail, Lock, Eye, EyeOff, User, Phone, ShoppingBag, ArrowLeft } from 'lucide-react'
@@ -54,6 +54,9 @@ function AuthForm() {
   const [signupPassword, setSignupPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
+  // Drop stale host-only auth cookies before anything signs in (see helper).
+  useEffect(() => { clearStaleHostOnlyAuthCookies() }, [])
+
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get('redirect') ?? '/account'
 
@@ -61,6 +64,7 @@ function AuthForm() {
     e.preventDefault()
     setLoading(true)
     setError('')
+    clearStaleHostOnlyAuthCookies()
     const supabase = createClient()
     let result
     try {
