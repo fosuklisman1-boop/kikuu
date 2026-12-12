@@ -23,6 +23,18 @@ function getSafeRedirect(target: string): string {
   return '/account'
 }
 
+// Never leave the form spinning forever: a stalled network call or a stuck
+// auth lock (another tab mid-refresh) would otherwise freeze the button.
+function withTimeout<T>(p: PromiseLike<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms)
+    Promise.resolve(p).then(
+      (v) => { clearTimeout(t); resolve(v) },
+      (e) => { clearTimeout(t); reject(e) },
+    )
+  })
+}
+
 function AuthForm() {
   const [tab, setTab] = useState<'login' | 'signup'>('login')
   const [showPassword, setShowPassword] = useState(false)
@@ -50,10 +62,18 @@ function AuthForm() {
     setLoading(true)
     setError('')
     const supabase = createClient()
-    const { data, error: err } = await supabase.auth.signInWithPassword({
-      email: loginEmail,
-      password: loginPassword,
-    })
+    let result
+    try {
+      result = await withTimeout(
+        supabase.auth.signInWithPassword({ email: loginEmail, password: loginPassword }),
+        15000,
+      )
+    } catch {
+      setLoading(false)
+      setError('Sign-in is taking too long. Check your connection and try again.')
+      return
+    }
+    const { data, error: err } = result
     if (err) {
       setLoading(false)
       // Only wrong credentials get the "incorrect" message; other failures
@@ -70,9 +90,17 @@ function AuthForm() {
     // signInWithPassword already returns the user — no second getUser() round trip.
     // The spinner stays on through the role lookup and redirect so the form
     // doesn't look idle while the next page loads.
-    const { data: profile } = data.user
-      ? await supabase.from('users').select('role').eq('id', data.user.id).single()
-      : { data: null }
+    // Role lookup is best-effort (5 s cap): if it stalls, continue as a normal user.
+    let profile: { role?: string } | null = null
+    try {
+      if (data.user) {
+        const res = await withTimeout(
+          supabase.from('users').select('role').eq('id', data.user.id).single(),
+          5000,
+        )
+        profile = res.data
+      }
+    } catch {}
     // Full page load, not router.push + router.refresh: the client Router Cache
     // may still hold a prefetched "/account → /account/login" redirect from
     // before sign-in, and push/refresh can race, leaving the user on this page.
